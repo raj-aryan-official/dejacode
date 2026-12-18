@@ -15,6 +15,7 @@ from django.contrib.auth import get_user_model
 from django.contrib.contenttypes.models import ContentType
 from django.db.models.functions import Lower
 from django.http import QueryDict
+from django.test import SimpleTestCase
 from django.test import TestCase
 from django.test.client import RequestFactory
 from django.urls import ResolverMatch
@@ -703,3 +704,13 @@ class DJEUtilsTestCase(TestCase):
         ]
         for value, expected in inputs:
             self.assertEqual(expected, escape_xlsx_control_characters(value))
+
+
+class PlainPurlTests(SimpleTestCase):
+    def test_subpaths_are_ignored(self):
+        base = "pkg:npm/example@1.0.0"
+        for suffix in ("#src", "?arch=x#src", "?arch=x", ""):
+            with self.subTest(suffix=suffix):
+                self.assertEqual(get_plain_purl(base + suffix), base)
+                self.assertTrue(plain_purls_equal(base, base + suffix))
+        self.assertFalse(plain_purls_equal(base, "pkg:npm/example@2.0.0"))
